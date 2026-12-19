@@ -1,4 +1,4 @@
-# Grupo: Paloco Tricolor
+<img width="1193" height="629" alt="image" src="https://github.com/user-attachments/assets/9635740f-8193-4ce1-a322-d50da5c42d8c" /># Grupo: Paloco Tricolor
 
 ## Membros do Grupo TP01-2
 
@@ -84,6 +84,8 @@ A **barca** foi um dos primeiros tipos de embarcação utilizados no início das
 
 <img width="1000" height="772" alt="image" src="https://github.com/user-attachments/assets/9ecebec7-6a78-4882-949b-3e7ccce1aa7d" />
 <img width="1448" height="217" alt="image" src="https://github.com/user-attachments/assets/716699eb-c620-41fc-bc22-81de98e3cec7" />
+<img width="1193" height="629" alt="image" src="https://github.com/user-attachments/assets/d3a78412-86b4-453b-b5ce-3695df0d5905" />
+
 
 
 Pelo que deu para perceber, o GitHub não nos está a deixar usar actions devido a uma "billing issue", não conseguimos perceber como resolver o problema, mas dá para perceber pelos insights e pelos ficheiros do workflow que era suposto dar mas não dá
