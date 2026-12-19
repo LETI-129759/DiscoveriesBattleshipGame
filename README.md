@@ -90,3 +90,13 @@ A **barca** foi um dos primeiros tipos de embarcação utilizados no início das
 
 Pelo que deu para perceber, o GitHub não nos está a deixar usar actions devido a uma "billing issue", não conseguimos perceber como resolver o problema, mas dá para perceber pelos insights e pelos ficheiros do workflow que era suposto dar mas não dá
 
+
+## Deploy na Cloud (SnapDeploy)
+
+O serviço está ativo em:
+- **URL público:** https://battleship-13aa5.containers.snapdeploy.app
+
+Para jogar a versão interativa em consola via Docker:
+```bash
+docker run --rm -it leti129759/battleship:1.0 cli
+
