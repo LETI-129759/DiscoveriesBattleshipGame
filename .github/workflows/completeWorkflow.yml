@@ -6,9 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 jobs:
   build-test-sonar-docker-pages:
@@ -39,12 +37,13 @@ jobs:
       - name: 5. Análise de qualidade (SonarQube Cloud)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          if [ -n "$SONAR_TOKEN" ]; then
-            mvn -B verify sonar:sonar -Dsonar.qualitygate.wait=true
-          else
-            echo "SONAR_TOKEN não configurado; a saltar passo SonarQube."
-          fi
+        run: >
+          mvn -B verify
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.qualitygate.wait=true
+
+      - name: Gerar o jar
+        run: mvn -B package -DskipTests
 
       - name: 6. Login no Docker Hub
         uses: docker/login-action@v3
