@@ -1,0 +1,69 @@
+name: Complete CI/CD Workflow
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-test-sonar-docker-pages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout do código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java (JDK 21)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: 2. Verificar dependências
+        run: mvn -B dependency:resolve
+
+      - name: 3. Compilar o projeto
+        run: mvn -B clean compile
+
+      - name: 4. Executar os testes unitários
+        run: mvn -B test
+
+      - name: 5. Análise de qualidade (SonarQube Cloud)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            mvn -B verify sonar:sonar -Dsonar.qualitygate.wait=true
+          else
+            echo "SONAR_TOKEN não configurado; a saltar passo SonarQube."
+          fi
+
+      - name: 6. Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 7. Construir e publicar imagem Docker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/battleship:1.0
+            ${{ secrets.DOCKERHUB_USERNAME }}/battleship:latest
+
+      - name: 8. Publicar documentação no GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          force_orphan: false
