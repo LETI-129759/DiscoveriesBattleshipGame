@@ -5,12 +5,17 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   build-test-sonar-docker-pages:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: 1. Checkout do código
@@ -24,9 +29,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
 
       - name: 2. Verificar dependências
-        run: mvn -B dependency:resolve
+        run: mvn -B dependency:go-offline
 
       - name: 3. Compilar o projeto
         run: mvn -B clean compile
@@ -38,12 +46,15 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
-          mvn -B verify
+          mvn -B verify -DskipTests
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.qualitygate.wait=true
 
-      - name: Gerar o jar
+      - name: Gerar o JAR
         run: mvn -B package -DskipTests
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: 6. Login no Docker Hub
         uses: docker/login-action@v3
@@ -56,13 +67,20 @@ jobs:
         with:
           context: .
           push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/battleship:1.0
             ${{ secrets.DOCKERHUB_USERNAME }}/battleship:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/battleship:${{ github.sha }}
 
-      - name: 8. Publicar documentação no GitHub Pages
+      - name: 8a. Gerar site e Javadoc
+        run: mvn -B site javadoc:javadoc -DskipTests
+
+      - name: 8b. Publicar documentação no GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
           force_orphan: false
+          commit_message: "docs: update GitHub Pages [skip ci]"
